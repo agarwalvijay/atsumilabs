@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up SSH
         run: |
@@ -41,11 +41,5 @@ jobs:
         run: |
           PORT="${{ secrets.SSH_PORT }}"; PORT="${PORT:-22}"
           ssh -i ~/.ssh/id_deploy -p "$PORT" -o StrictHostKeyChecking=yes \
-            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" bash -lc '
-              set -e
-              export NVM_DIR="$HOME/.nvm"
-              [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-              cd "${{ secrets.DEPLOY_PATH }}"
-              pm2 reload ecosystem.config.cjs --update-env || pm2 start ecosystem.config.cjs
-              pm2 save
-            '
+            "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "bash '${{ secrets.DEPLOY_PATH }}/deploy/server-deploy.sh'"
